@@ -30,6 +30,7 @@ All versions are pinned (see the Dockerfile):
 | gdb | 16.3-1 | debugging unit tests: `fwdev gdb …`, VSCode via `pipeTransport` |
 | gcovr | 7.2+really-1.1 | `make coverage` |
 | python3-pyelftools, python3-requests | pinned | ELF artifact analysis, scripting |
+| clang-tidy-22, bear | `1:22.1.8-1~deb13u4`, 3.1.6 | the `02 Lint` stage of firmware CI: our own clang-tidy checks (`CustomChecks`, available since clang-tidy 22) over the `compile_commands.json` that bear records from the make build |
 | python3-ruamel.yaml, python3-jsonschema | pinned | key registry: resolver input and its JSON Schema check |
 | python3-markdown, python3-pytest, python3-yaml, python3-serial, python3-paho-mqtt, python3-smbus | pinned | wbfw_tests on the stand agent: the fuzz report and `pytest --collect-only` of the suite without a stand |
 | make, git, openssh-client, s3cmd, curl, 7zip | pinned | build and CI stages (submodule fetch over ssh, uploads, encryptor handoff packing) |
