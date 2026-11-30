@@ -30,11 +30,11 @@ All versions are pinned (see the Dockerfile):
 | gdb | 16.3-1 | debugging unit tests: `fwdev gdb …`, VSCode via `pipeTransport` |
 | gcovr | 7.2+really-1.1 | `make coverage` |
 | python3-pyelftools, python3-requests | pinned | ELF artifact analysis, scripting |
-| clang-tidy-22, bear | `1:22.1.8-1~deb13u4`, 3.1.6 | the Lint stage of firmware CI: our own clang-tidy checks (`CustomChecks`, available since clang-tidy 22) over the `compile_commands.json` that bear records from the make build |
+| clang-tidy-22, jq | `1:22.1.8-1~deb13u4`, 1.7.1 | the Lint stage of firmware CI: our own clang-tidy checks (`CustomChecks`, available since clang-tidy 22); jq builds their `compile_commands.json` from the per-model `cflags.txt` and `.d` files the make build already leaves |
 | python3-ruamel.yaml, python3-jsonschema | pinned | key registry: resolver input and its JSON Schema check |
 | python3-markdown, python3-pytest, python3-yaml, python3-serial, python3-paho-mqtt, python3-smbus | pinned | wbfw_tests on the stand agent: the fuzz report and `pytest --collect-only` of the suite without a stand |
 | make, git, openssh-client, s3cmd, curl, 7zip | pinned | build and CI stages (submodule fetch over ssh, uploads, encryptor handoff packing) |
-| nano, less, jq, xxd | pinned | convenience only, for a human in `fwdev bash` — the build never uses them |
+| nano, less, xxd | pinned | convenience only, for a human in `fwdev bash` — the build never uses them |
 
 Everything is installed with `--no-install-recommends`, so the image holds
 only what the Dockerfile names. Two packages that would otherwise arrive as

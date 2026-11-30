@@ -37,7 +37,7 @@ RUN apt-get update && \
         gcovr=7.2+really-1.1                     `# отчёт покрытия, make coverage` \
 # Линтер: стадия Lint
         clang-tidy-22=1:22.1.8-1~deb13u4         `# свои правила (CustomChecks) — с clang-tidy 22` \
-        bear=3.1.6-1                             `# compile_commands.json из сборки make` \
+        jq=1.7.1-6+deb13u3                       `# compile_commands.json из каталогов объектов сборки` \
 # Стадии CI
         s3cmd=2.4.0-3                            `# выгрузка карт регистров и прошивок в S3` \
         curl=8.14.1-2+deb13u5                    `# HTTP в стадиях CI` \
@@ -57,6 +57,5 @@ RUN apt-get update && \
 # Дополнительное для удобства ручной работы в образе:
         nano=8.4-1+deb13u1                       `# правка файлов на месте` \
         less=668-1                               `# пейджер для git log и diff` \
-        jq=1.7.1-6+deb13u3                       `# смотреть targets_memory_report.json` \
         xxd=2:9.1.1230-2                         `# смотреть bin глазами` && \
     rm -rf /var/lib/apt/lists/*
