@@ -35,7 +35,7 @@ RUN apt-get update && \
 # Анализ артефактов и отчёты
         python3-pyelftools=0.32-1                `# разбор ELF для func_graph` \
         gcovr=7.2+really-1.1                     `# отчёт покрытия, make coverage` \
-# Линтер: стадия 02 Lint
+# Линтер: стадия Lint
         clang-tidy-22=1:22.1.8-1~deb13u4         `# свои правила (CustomChecks) — с clang-tidy 22` \
         bear=3.1.6-1                             `# compile_commands.json из сборки make` \
 # Стадии CI
