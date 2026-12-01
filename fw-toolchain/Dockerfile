@@ -12,7 +12,7 @@ LABEL org.opencontainers.image.version="0.0.1"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-ARG SNAPSHOT=20260810T000000Z
+ARG SNAPSHOT=20261120T000000Z
 RUN rm /etc/apt/sources.list.d/debian.sources && \
     echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/$SNAPSHOT/ trixie main" \
         > /etc/apt/sources.list.d/snapshot.list
@@ -25,7 +25,7 @@ RUN apt-get update && \
 # Host-компилятор, заголовки его libc и отладчик — юнит-тесты Unity
         gcc=4:14.2.0-1                           `# та же ветка GCC 14.2, что и кросс` \
         gcc-14=14.2.0-19                         `# пин конкретной версии под метапакетом` \
-        libc6-dev=2.41-12+deb13u3                `# без него нет stdio.h и тесты не собрать` \
+        libc6-dev=2.41-12+deb13u4                `# без него нет stdio.h и тесты не собрать` \
         gdb=16.3-1                               `# отладка юнит-тестов: fwdev gdb и VSCode (pipeTransport)` \
 # Сборка
         make=4.4.1-2                             `# сборка` \
@@ -35,9 +35,12 @@ RUN apt-get update && \
 # Анализ артефактов и отчёты
         python3-pyelftools=0.32-1                `# разбор ELF для func_graph` \
         gcovr=7.2+really-1.1                     `# отчёт покрытия, make coverage` \
+# Линтер: стадия Lint
+        clang-tidy-22=1:22.1.8-1~deb13u4         `# свои правила (CustomChecks) — с clang-tidy 22` \
+        jq=1.7.1-6+deb13u3                       `# склейка базы компиляции в стадии Lint` \
 # Стадии CI
         s3cmd=2.4.0-3                            `# выгрузка карт регистров и прошивок в S3` \
-        curl=8.14.1-2+deb13u4                    `# HTTP в стадиях CI` \
+        curl=8.14.1-2+deb13u5                    `# HTTP в стадиях CI` \
         gh=2.46.0-3                              `# комментарий покрытия в PR из reportCoverage` \
         python3-requests=2.32.3+dfsg-5+deb13u1   `# HTTP во вспомогательных скриптах` \
         ca-certificates=20250419                 `# корневые сертификаты для https` \
@@ -54,6 +57,5 @@ RUN apt-get update && \
 # Дополнительное для удобства ручной работы в образе:
         nano=8.4-1+deb13u1                       `# правка файлов на месте` \
         less=668-1                               `# пейджер для git log и diff` \
-        jq=1.7.1-6+deb13u2                       `# смотреть targets_memory_report.json` \
         xxd=2:9.1.1230-2                         `# смотреть bin глазами` && \
     rm -rf /var/lib/apt/lists/*
