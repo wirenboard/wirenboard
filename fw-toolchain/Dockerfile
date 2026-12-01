@@ -37,7 +37,7 @@ RUN apt-get update && \
         gcovr=7.2+really-1.1                     `# отчёт покрытия, make coverage` \
 # Линтер: стадия Lint
         clang-tidy-22=1:22.1.8-1~deb13u4         `# свои правила (CustomChecks) — с clang-tidy 22` \
-        jq=1.7.1-6+deb13u3                       `# compile_commands.json из каталогов объектов сборки` \
+        jq=1.7.1-6+deb13u3                       `# склейка базы компиляции в стадии Lint` \
 # Стадии CI
         s3cmd=2.4.0-3                            `# выгрузка карт регистров и прошивок в S3` \
         curl=8.14.1-2+deb13u5                    `# HTTP в стадиях CI` \
