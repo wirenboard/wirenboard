@@ -1,15 +1,17 @@
 FROM debian:trixie-slim
-ARG NEXUS_REPOSITORY="https://nexus.hq.wirenboard.com/repository/deb"
-ARG PYPI_REGISTRY_URL="https://nexus.hq.wirenboard.com/repository/pypi-group/simple/"
+ARG WBDEV_DEBIAN_MIRROR=""
+ARG WBDEV_PYPI_INDEX_URL=""
 LABEL org.opencontainers.image.authors="info@wirenboard.com"
 LABEL org.opencontainers.image.vendor="Wiren Board team"
 
 ENV DEBIAN_FRONTEND noninteractive
 ENV PIP_BREAK_SYSTEM_PACKAGES 1
 
-RUN sed -i "s#http://deb.debian.org#${NEXUS_REPOSITORY}#" /etc/apt/sources.list.d/debian.sources && \
+RUN if [ -n "$WBDEV_DEBIAN_MIRROR" ]; then \
+        sed -i "s#http://deb.debian.org#${WBDEV_DEBIAN_MIRROR%/}#" /etc/apt/sources.list.d/debian.sources && \
+        echo "Acquire { https::Verify-Peer false }" > /etc/apt/apt.conf.d/99verify-peer.conf; \
+    fi && \
     sed -i 's#^Suites: trixie trixie-updates$#& trixie-backports#' /etc/apt/sources.list.d/debian.sources && \
-    echo "Acquire { https::Verify-Peer false }" > /etc/apt/apt.conf.d/99verify-peer.conf && \
     apt update && apt install -y curl wget gnupg && \
     echo 'APT::Key::gpgvcommand "/usr/bin/gpgv";' > /etc/apt/apt.conf.d/99use-gpgv && \
     curl -fsSL https://deb.wirenboard.com/wirenboard-keyring.gpg > \
@@ -40,7 +42,7 @@ RUN sed -i "s#http://deb.debian.org#${NEXUS_REPOSITORY}#" /etc/apt/sources.list.
     # to install fpm later for simple package building \
     ruby-rubygems && gem install --no-document fpm && \
     # for clang-tidy checks
-    pip3 install compiledb -i ${PYPI_REGISTRY_URL} && \
+    pip3 install compiledb ${WBDEV_PYPI_INDEX_URL:+-i "$WBDEV_PYPI_INDEX_URL"} && \
     # set as defauls
     update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-22 100 && \
     update-alternatives --install /usr/bin/clang-tidy clang-tidy /usr/bin/clang-tidy-22 100 && \
@@ -91,5 +93,10 @@ ENV LANGUAGE en_US:en
 ENV LC_ALL en_US.UTF-8
 
 COPY wbdev_profile.sh /etc/profile.d/wbdev_profile.sh
+
+RUN if [ -n "$WBDEV_DEBIAN_MIRROR" ]; then \
+        sed -i "s#${WBDEV_DEBIAN_MIRROR%/}#http://deb.debian.org#" /etc/apt/sources.list.d/debian.sources; \
+    fi && \
+    rm -f /etc/apt/apt.conf.d/99verify-peer.conf
 
 RUN find /var/lib/apt/lists/ -type f -not -path "*/partial" -delete

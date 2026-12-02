@@ -38,6 +38,8 @@ WBDEV_INSTALL_DEPS=${WBDEV_INSTALL_DEPS:-no}
 WBDEV_TARGET_RELEASE=${WBDEV_TARGET_RELEASE:-"trixie"}
 WBDEV_TARGET=${WBDEV_TARGET:-""}
 WBDEV_TESTING_SETS=${WBDEV_TESTING_SETS:-""}
+WBDEV_DEBIAN_MIRROR=${WBDEV_DEBIAN_MIRROR:-""}
+WBDEV_PYPI_INDEX_URL=${WBDEV_PYPI_INDEX_URL:-""}
 
 PYBUILD_TEST_ARGS="${WBDEV_PYBUILD_TEST_ARGS:-}"
 
@@ -86,6 +88,13 @@ ROOTFS_WB_REPO_LIST=/etc/apt/sources.list.d/wirenboard.list
 ROOTFS_TESTING_SETS_LIST=/etc/apt/sources.list.d/wirenboard-testing-sets.list
 # Must sort before the rootfs' own wb pins (20wb-release, 40wb-experimental): the first matching pin wins
 ROOTFS_WB_REPO_PREF=/etc/apt/preferences.d/05wbdev-target-release
+
+if [ -n "$WBDEV_DEBIAN_MIRROR" ]; then
+    sed -i "s#http://deb.debian.org#${WBDEV_DEBIAN_MIRROR%/}#" /etc/apt/sources.list.d/debian.sources
+fi
+if [ -n "$WBDEV_PYPI_INDEX_URL" ]; then
+    printf '[global]\nindex-url = %s\n' "$WBDEV_PYPI_INDEX_URL" >/etc/pip.conf
+fi
 
 if [ -n "$WBDEV_CCACHE_DIR" ]; then
     cat <<EOF >/etc/ccache.conf

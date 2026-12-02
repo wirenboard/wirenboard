@@ -130,6 +130,16 @@ Set `WBDEV_TESTING_SETS` to a comma-separated list of testing set names
   suites at priority 991, above the testing (990) and unstable (500) ones, so a
   package from a testing set wins.
 
+Set `WBDEV_DEBIAN_MIRROR` to make apt of the container use another Debian mirror
+instead of `http://deb.debian.org`: the value replaces the mirror base URL, so
+`https://mirror.example.com/deb` gives `https://mirror.example.com/deb/debian`
+and `.../debian-security`. Set `WBDEV_PYPI_INDEX_URL` to make pip of the container
+use another package index instead of PyPI. Both apply to the container itself,
+not to the rootfs and sbuild chroots.
+
+The same variables, set in the environment of `make` in `devenv`, are used to
+build the image; the built image does not keep them.
+
 If required, another Docker image could be set via
 environment variable WBDEV_IMAGE.
 
