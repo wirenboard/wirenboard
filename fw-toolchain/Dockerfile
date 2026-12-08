@@ -40,7 +40,7 @@ RUN apt-get update && \
         jq=1.7.1-6+deb13u3                       `# склейка базы компиляции в стадии Lint` \
 # Стадии CI
         s3cmd=2.4.0-3                            `# выгрузка карт регистров и прошивок в S3` \
-        curl=8.14.1-2+deb13u5                    `# HTTP в стадиях CI` \
+        curl=8.14.1-2+deb13u5                    `# HTTP в стадиях CI; скачивание Renode при сборке образа` \
         gh=2.46.0-3                              `# комментарий покрытия в PR из reportCoverage` \
         python3-requests=2.32.3+dfsg-5+deb13u1   `# HTTP во вспомогательных скриптах` \
         ca-certificates=20250419                 `# корневые сертификаты для https` \
@@ -54,8 +54,33 @@ RUN apt-get update && \
         python3-serial=3.5-2                     `# импорты набора wbfw_tests при сборе тестов` \
         python3-paho-mqtt=2.1.0-1                `# импорты набора wbfw_tests при сборе тестов` \
         python3-smbus=4.4-2                      `# импорты набора wbfw_tests при сборе тестов` \
+# Симуляция прошивок в Renode (wb-mcu-simulator): веб-лаборатория и тесты
+        python3-aiohttp=3.11.16-1+deb13u1        `# HTTP и WebSocket лаборатории, её тесты` \
 # Дополнительное для удобства ручной работы в образе:
         nano=8.4-1+deb13u1                       `# правка файлов на месте` \
         less=668-1                               `# пейджер для git log и diff` \
         xxd=2:9.1.1230-2                         `# смотреть bin глазами` && \
     rm -rf /var/lib/apt/lists/*
+
+# Renode — эмулятор MCU, в котором wb-mcu-simulator запускает прошивки. В Debian
+# его нет, поэтому это единственное, что ставится не из apt: portable-сборка с
+# GitHub, закреплённая версией и sha256 под каждую архитектуру. .NET у неё свой,
+# системных зависимостей сверх базы не нужно.
+ARG RENODE_VERSION=1.17.0
+ARG RENODE_SHA256_amd64=4ba7c68b59e2447f188ef4b4b112fcccd2802582c460beedceb63b84e5605a5f
+ARG RENODE_SHA256_arm64=e9051578411441bfb47b77de0381cfba3badce03663367fab561472fd7807f1f
+RUN arch=$(dpkg --print-architecture) && \
+    case $arch in \
+        amd64) suffix=linux-portable; sha256=$RENODE_SHA256_amd64 ;; \
+        arm64) suffix=linux-arm64-portable; sha256=$RENODE_SHA256_arm64 ;; \
+        *) echo "Renode has no portable build for $arch" >&2; exit 1 ;; \
+    esac && \
+    curl -fsSL --retry 5 --retry-all-errors -o /tmp/renode.tar.gz \
+        https://github.com/renode/renode/releases/download/v$RENODE_VERSION/renode-$RENODE_VERSION.$suffix.tar.gz && \
+    echo "$sha256  /tmp/renode.tar.gz" | sha256sum -c --quiet && \
+    mkdir /opt/renode && \
+    tar -xzf /tmp/renode.tar.gz -C /opt/renode --strip-components=1 && \
+    rm /tmp/renode.tar.gz && \
+    ln -s /opt/renode/renode /usr/local/bin/renode && \
+# Без запуска: .NET под qemu, на котором собирается arm64-половина, не работает
+    test -x /usr/local/bin/renode
