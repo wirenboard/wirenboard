@@ -16,7 +16,10 @@
 #   fwdev bash                        # interactive shell (same as no args)
 #
 # FWDEV_IMAGE overrides the image (e.g. a pinned digest), DOCKER — the
-# docker binary.
+# docker binary. FWDEV_PUBLISH publishes one container port on the host
+# (docker run --publish), e.g. FWDEV_PUBLISH=127.0.0.1:8080:8080 for the
+# Renode simulation lab: a browser on the host then opens 127.0.0.1:8080,
+# while the rest of the container's listeners stay in its own network.
 set -u -e
 
 FWDEV_IMAGE="${FWDEV_IMAGE:-registry.wirenboard.com/wirenboard/fw-toolchain:latest}"
@@ -43,6 +46,7 @@ tty_flags="-i"
 # firmware end up with no branch/commit. Trusting the checkout restores
 # it; the env form needs no writable git config inside the container.
 exec "$DOCKER" run --rm $tty_flags \
+    ${FWDEV_PUBLISH:+"--publish=$FWDEV_PUBLISH"} \
     -u "$(id -u):$(id -g)" -e HOME=/tmp \
     -e GIT_CONFIG_COUNT=1 \
     -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0="$PWD" \

@@ -177,6 +177,15 @@ Notes:
 * For library development in the project layout (a library's unit tests
   reference sibling repos), mount the workspace root instead of the
   library checkout and set `-w` to the library directory.
+* The container gets its own network, so a server started in it is not
+  reachable from the host. To open one in a browser on the host, such as
+  the Renode simulation lab on port 8080, publish just its port on the
+  host's loopback: `FWDEV_PUBLISH=127.0.0.1:8080:8080 fwdev …`. The server
+  must listen on `0.0.0.0` inside the container; it is still reachable only
+  through that port. Don't use `--network=host` for this: the Renode
+  monitor listens on all interfaces and runs any command it receives, and
+  with the host network it would be open to the whole LAN. Builds and tests
+  don't need either.
 
 ## Old compiler
 
