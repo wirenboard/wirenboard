@@ -15,7 +15,7 @@ RUN rm /etc/apt/sources.list.d/debian.sources && \
     echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/$SNAPSHOT/ trixie main" \
         > /etc/apt/sources.list.d/snapshot.list
 
-# Стадия wbfw-tests — образ ноды стендов: из всего набора ей нужны только эти пакеты
+# Стадия wbfw-tests — образ агента стендов: из всего набора ему нужны только эти пакеты
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         python3=3.13.5-1                         `# скрипты сборки libwbmcu-system, набор wbfw_tests` \
@@ -77,7 +77,7 @@ RUN apt-get update && \
         -exec rm -rf {} + && \
 # find не замечает, что оставляемого каталога нет: сверяем по ядрам прошивок
     for cpu in cortex-m0 cortex-m0plus cortex-m23 cortex-m4; do \
-        test -f "$(arm-none-eabi-gcc -mcpu=$cpu -mthumb -print-file-name=libc_nano.a)" || exit 1; \
+        test -f "$(arm-none-eabi-gcc -mcpu=$cpu -mthumb -print-file-name=libc.a)" || exit 1; \
     done
 
 # Renode — эмулятор MCU, в котором wb-mcu-simulator запускает прошивки. В Debian

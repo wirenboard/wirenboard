@@ -88,12 +88,14 @@ firmware links against three of them, and the Dockerfile removes the other
 
 A firmware for another core, or one built with an FPU (`-mfloat-abi=hard`
 or `softfp`), fails at link time with `cannot find -lgcc` and
-`cannot find -lc_nano`. To add its variant, run
+`cannot find -lc`. To add its variant, run
 `arm-none-eabi-gcc -print-multi-directory` with the MCU flags of the
 firmware (`-mcpu=… -mthumb` plus `-mfpu` and `-mfloat-abi` if it sets
 them). The second component of the printed path (`v7e-m+fp` of
 `thumb/v7e-m+fp/hard`) goes into the `find` in the Dockerfile as one more
-`! -name`, and the `-mcpu` into the loop after it.
+`! -name`. The loop after it gets the `-mcpu` of a new core; for an FPU
+variant it gets the float flags too, quoted as one word
+(`"cortex-m4 -mfloat-abi=hard"`), since it passes only `-mcpu` and `-mthumb`.
 
 ## Image of the stand agent
 
@@ -108,8 +110,8 @@ of the agent's disk against 2.1 GB of the full image:
 make -C fw-toolchain TARGET=wbfw-tests WBDEV_IMAGE=wirenboard/fw-toolchain-wbfw-tests:latest
 ```
 
-The stage is not published yet: the `docker-image-build` job (see
-*Publishing*) has no parameter that passes `TARGET` to make.
+The stage is not published yet: the `docker-image-build` job
+has no parameter that passes `TARGET` to make.
 
 ## Docker setup
 
