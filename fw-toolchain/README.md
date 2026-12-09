@@ -33,6 +33,8 @@ All versions are pinned (see the Dockerfile):
 | clang-tidy-22, jq | `1:22.1.8-1~deb13u4`, 1.7.1 | the Lint stage of firmware CI: our own clang-tidy checks (`CustomChecks`, available since clang-tidy 22); jq merges the per-model `compile_commands.jsonl` the make build writes into their `compile_commands.json` |
 | python3-ruamel.yaml, python3-jsonschema | pinned | key registry: resolver input and its JSON Schema check |
 | python3-markdown, python3-pytest, python3-yaml, python3-serial, python3-paho-mqtt, python3-smbus | pinned | wbfw_tests on the stand agent: the fuzz report and `pytest --collect-only` of the suite without a stand |
+| renode | 1.17.0, the portable release from GitHub (own .NET 8 runtime) | running firmware in emulation with wb-mcu-simulator: the simulation tests and the web lab |
+| python3-aiohttp | 3.11.16-1+deb13u1 | the HTTP and WebSocket server of the wb-mcu-simulator lab and its tests |
 | make, git, openssh-client, s3cmd, curl, 7zip | pinned | build and CI stages (submodule fetch over ssh, uploads, encryptor handoff packing) |
 | nano, less, xxd | pinned | convenience only, for a human in `fwdev bash` — the build never uses them |
 
@@ -42,20 +44,26 @@ recommendations are therefore listed explicitly: `libc6-dev` (without it the
 host gcc finds no `stdio.h` and the unit tests do not compile) and
 `openssh-client` (firmware submodules use `git@github.com:` URLs).
 
-Every tool comes from apt, `gcovr` included — the image has nothing from a
-second source, so there is nothing to maintain besides the snapshot date. That
+`gcovr` comes from apt like the rest of the toolchain, not from pip, so it
+moves with the snapshot date. That
 means gcovr `7.2+really-1.1` rather than upstream 8.x: every option
 `build_common_coverage.mk` uses is present in 7.2, `make coverage` passes on it,
 no repo sets `COVERAGE_FAIL_UNDER`, and the HTML report is the same. The one
 thing 7.2 lacks is `--markdown`, which the HTML report makes redundant.
 
-Everything, the cross-toolchain included, comes from apt — there are no
-tarballs fetched from third-party hosts. Reproducibility is fixed on two
-levels: the base image is pinned by a dated tag plus sha256 digest
-(Docker pulls by the digest; the tag is a human-readable name for the
-same image), and apt sources point to snapshot.debian.org at a fixed
-date with every installed package at an explicit version. Rebuilding
-the image from the same Dockerfile yields the same tool versions.
+Everything, the cross-toolchain included, comes from apt, with one
+exception: Renode is not packaged in Debian, so it is the only tarball
+fetched from a third-party host — the portable release from
+[github.com/renode/renode](https://github.com/renode/renode/releases).
+The portable build carries its own .NET runtime and needs no extra
+packages. Reproducibility is fixed on three levels: the base image is
+pinned by a dated tag plus sha256 digest (Docker pulls by the digest; the
+tag is a human-readable name for the same image), apt sources point to
+snapshot.debian.org at a fixed date with every installed package at an
+explicit version, and the Renode archive is pinned by its version and by
+its sha256 for each architecture (`RENODE_VERSION`, `RENODE_SHA256_*` in
+the Dockerfile) — a changed archive fails the build. Rebuilding the image
+from the same Dockerfile yields the same tool versions.
 
 The cross-compiler version is pinned deliberately: firmware flash/RAM
 limits are sensitive to it. Do not bump it casually.
@@ -169,6 +177,15 @@ Notes:
 * For library development in the project layout (a library's unit tests
   reference sibling repos), mount the workspace root instead of the
   library checkout and set `-w` to the library directory.
+* The container gets its own network, so a server started in it is not
+  reachable from the host. To open one in a browser on the host, such as
+  the Renode simulation lab on port 8080, publish just its port on the
+  host's loopback: `FWDEV_PUBLISH=127.0.0.1:8080:8080 fwdev …`. The server
+  must listen on `0.0.0.0` inside the container; it is still reachable only
+  through that port. Don't use `--network=host` for this: the Renode
+  monitor listens on all interfaces and runs any command it receives, and
+  with the host network it would be open to the whole LAN. Builds and tests
+  don't need either.
 
 ## Old compiler
 
@@ -224,6 +241,15 @@ be verified against the flash/RAM limits of all firmware repos before
 merging.
 
 gcovr: an apt package like the rest — it moves with the snapshot date.
+
+Renode: set `RENODE_VERSION` and both `RENODE_SHA256_*` from the same
+release; GitHub lists the sha256 of every asset:
+`gh api repos/renode/renode/releases/tags/v<version> --jq '.assets[] | "\(.name) \(.digest)"'`.
+Every firmware repo pins its own wb-mcu-simulator commit, and its Renode
+models and the repo's board files are written for one Renode version
+(`RENODE_VERSION` in the simulator's `src/wb_mcu_simulator/runner.py`).
+A published image switches all repos to the new Renode at once, so first
+make the simulator commits the repos pin work with the new version.
 
 ## Publishing (maintainers)
 
