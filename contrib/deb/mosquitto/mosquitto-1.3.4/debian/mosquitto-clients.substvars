@@ -1,3 +1,0 @@
-python3:Depends=python3 (>= 3.0)
-shlibs:Depends=libc6 (>= 2.4), libmosquitto1 (>= 1.2)
-misc:Depends=
