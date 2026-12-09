@@ -32,7 +32,7 @@ All versions are pinned (see the Dockerfile):
 | python3-pyelftools, python3-requests | pinned | ELF artifact analysis, scripting |
 | clang-tidy-22, jq | `1:22.1.8-1~deb13u4`, 1.7.1 | the Lint stage of firmware CI: our own clang-tidy checks (`CustomChecks`, available since clang-tidy 22); jq merges the per-model `compile_commands.jsonl` the make build writes into their `compile_commands.json` |
 | python3-ruamel.yaml, python3-jsonschema | pinned | key registry: resolver input and its JSON Schema check |
-| python3-markdown, python3-pytest, python3-yaml, python3-serial, python3-paho-mqtt, python3-smbus | pinned | wbfw_tests on the stand agent: the fuzz report and `pytest --collect-only` of the suite without a stand |
+| python3-markdown, python3-pytest, python3-yaml, python3-serial, python3-paho-mqtt, python3-smbus | pinned | wbfw_tests on the stand agent (the `wbfw-tests` stage, with python3 and python3-requests): the fuzz report and `pytest --collect-only` of the suite without a stand |
 | renode | 1.17.0, the portable release from GitHub (own .NET 8 runtime) | running firmware in emulation with wb-mcu-simulator: the simulation tests and the web lab |
 | python3-aiohttp | 3.11.16-1+deb13u1 | the HTTP and WebSocket server of the wb-mcu-simulator lab and its tests |
 | make, git, openssh-client, s3cmd, curl, 7zip | pinned | build and CI stages (submodule fetch over ssh, uploads, encryptor handoff packing) |
@@ -71,6 +71,45 @@ limits are sensitive to it. Do not bump it casually.
 The base is Debian trixie (stable). Its host compiler (gcc-14, 14.2.0)
 is the same GCC 14.2 branch as the cross-compiler (14.2.1), so unit
 tests and firmware see identical compiler diagnostics.
+
+## Cross-compiler library variants
+
+Debian ships `gcc-arm-none-eabi` and `libnewlib-arm-none-eabi` with libgcc
+and newlib built 39 times, once per ARM variant
+(`arm-none-eabi-gcc -print-multi-lib`), 0.8 GB of the unpacked image. The
+firmware links against three of them, and the Dockerfile removes the other
+36, the default ARM-mode one included:
+
+| `-mcpu` | Variant kept |
+|---------|--------------|
+| `cortex-m0`, `cortex-m0plus` | `thumb/v6-m/nofp` |
+| `cortex-m23` | `thumb/v8-m.base/nofp` |
+| `cortex-m4` (AT32F422, built without the FPU) | `thumb/v7e-m/nofp` |
+
+A firmware for another core, or one built with an FPU (`-mfloat-abi=hard`
+or `softfp`), fails at link time with `cannot find -lgcc` and
+`cannot find -lc_nano`. To add its variant, run
+`arm-none-eabi-gcc -print-multi-directory` with the MCU flags of the
+firmware (`-mcpu=… -mthumb` plus `-mfpu` and `-mfloat-abi` if it sets
+them). The second component of the printed path (`v7e-m+fp` of
+`thumb/v7e-m+fp/hard`) goes into the `find` in the Dockerfile as one more
+`! -name`, and the `-mcpu` into the loop after it.
+
+## Image of the stand agent
+
+The stand agent (`bench-fw-1`) runs two wbfw_tests stages in a container:
+the collection of fuzz tests and the fuzz report. They need python3 and a
+few packages, not the compilers, and the agent's disk is 11 GB. So the
+Dockerfile has two stages: `wbfw-tests` holds those packages only, and the
+full image is built on top of it. Built on its own, the stage takes 274 MB
+of the agent's disk against 2.1 GB of the full image:
+
+```
+make -C fw-toolchain TARGET=wbfw-tests WBDEV_IMAGE=wirenboard/fw-toolchain-wbfw-tests:latest
+```
+
+The stage is not published yet: the `docker-image-build` job (see
+*Publishing*) has no parameter that passes `TARGET` to make.
 
 ## Docker setup
 
