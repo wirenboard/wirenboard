@@ -77,7 +77,8 @@ RUN apt-get update && \
         -exec rm -rf {} + && \
 # find не замечает, что оставляемого каталога нет: сверяем по ядрам прошивок
     for cpu in cortex-m0 cortex-m0plus cortex-m23 cortex-m4; do \
-        test -f "$(arm-none-eabi-gcc -mcpu=$cpu -mthumb -print-file-name=libc.a)" || exit 1; \
+        test -f "$(arm-none-eabi-gcc -mcpu=$cpu -mthumb -print-file-name=libc.a)" || \
+            { echo "no libc.a for -mcpu=$cpu: check the find above" >&2; exit 1; }; \
     done
 
 # Renode — эмулятор MCU, в котором wb-mcu-simulator запускает прошивки. В Debian
