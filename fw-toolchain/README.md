@@ -33,6 +33,7 @@ All versions are pinned (see the Dockerfile):
 | clang-tidy-22, jq | `1:22.1.8-1~deb13u4`, 1.7.1 | the Lint stage of firmware CI: our own clang-tidy checks (`CustomChecks`, available since clang-tidy 22); jq merges the per-model `compile_commands.jsonl` the make build writes into their `compile_commands.json` |
 | python3-ruamel.yaml, python3-jsonschema | pinned | key registry: resolver input and its JSON Schema check |
 | python3-markdown, python3-pytest, python3-yaml, python3-serial, python3-paho-mqtt, python3-smbus | pinned | wbfw_tests on the stand agent (the `wbfw-tests` stage, with python3 and python3-requests): the fuzz report and `pytest --collect-only` of the suite without a stand |
+| procps | pinned | `ps` and `kill` in the `wbfw-tests` stage: Jenkins stops an `sh` step in the container with them |
 | renode | 1.17.0, the portable release from GitHub (own .NET 8 runtime) | running firmware in emulation with wb-mcu-simulator: the simulation tests and the web lab |
 | python3-aiohttp | 3.11.16-1+deb13u1 | the HTTP and WebSocket server of the wb-mcu-simulator lab and its tests |
 | make, git, openssh-client, s3cmd, curl, 7zip | pinned | build and CI stages (submodule fetch over ssh, uploads, encryptor handoff packing) |
@@ -103,7 +104,7 @@ The stand agent (`bench-fw-1`) runs two wbfw_tests stages in a container:
 the collection of fuzz tests and the fuzz report. They need python3 and a
 few packages, not the compilers, and the agent's disk is 11 GB. So the
 Dockerfile has two stages: `wbfw-tests` holds those packages only, and the
-full image is built on top of it. Built on its own, the stage takes 274 MB
+full image is built on top of it. Built on its own, the stage takes 278 MB
 of the agent's disk against 2.1 GB of the full image:
 
 ```

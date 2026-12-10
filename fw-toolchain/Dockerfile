@@ -26,7 +26,8 @@ RUN apt-get update && \
         python3-yaml=6.0.2-1+b2                  `# bench-конфиги wbfw_tests` \
         python3-serial=3.5-2                     `# импорты набора wbfw_tests при сборе тестов` \
         python3-paho-mqtt=2.1.0-1                `# импорты набора wbfw_tests при сборе тестов` \
-        python3-smbus=4.4-2                      `# импорты набора wbfw_tests при сборе тестов` && \
+        python3-smbus=4.4-2                      `# импорты набора wbfw_tests при сборе тестов` \
+        procps=2:4.0.4-9                         `# ps и kill: ими Jenkins останавливает шаг sh в контейнере` && \
     rm -rf /var/lib/apt/lists/*
 
 FROM wbfw-tests
