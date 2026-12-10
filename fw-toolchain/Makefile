@@ -14,6 +14,8 @@ WBDEV_IMAGE ?= wirenboard/fw-toolchain
 BASE_amd64 = debian@sha256:d8f17b92dc7ff10f9c1fdecab0ad21103d1d24aed823c3a0359e4f50adfab3eb
 BASE_arm64 = debian@sha256:5beecfe41dbb22033f1d7da3d51467cc20cdf8b63a309729ee959531f3baef1e
 
+# TARGET=wbfw-tests — собрать только эту стадию Dockerfile: образ агента стендов.
+
 ARCH ?=
 ifneq ($(ARCH),)
 BASE := $(BASE_$(ARCH))
@@ -29,7 +31,7 @@ endif
 .PHONY: all check-base
 
 all:
-	$(DOCKER) build $(BUILD_ARGS) -t $(WBDEV_IMAGE) .
+	$(DOCKER) build $(BUILD_ARGS) $(TARGET:%=--target=%) -t $(WBDEV_IMAGE) .
 
 check-base:
 	@index=$$(sed -n 's/^ARG BASE=//p' Dockerfile); \
